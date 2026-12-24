@@ -33,6 +33,15 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     super.dispose();
   }
 
+  Note _buildNote({required String title, required String content}) {
+    return Note(
+      id: widget.note?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+      title: title,
+      content: content,
+      updatedAt: DateTime.now(),
+    );
+  }
+
   void _saveNote() {
     final title = _titleController.text.trim();
     final content = _contentController.text.trim();
@@ -44,59 +53,78 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       return;
     }
 
-    final savedNote = Note(
-      id: widget.note?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
-      title: title,
-      content: content,
-      updatedAt: DateTime.now(),
-    );
+    Navigator.pop(context, _buildNote(title: title, content: content));
+  }
 
-    Navigator.pop(context, savedNote);
+  void _handleBack() {
+    final title = _titleController.text.trim();
+    final content = _contentController.text.trim();
+    final initialTitle = (widget.note?.title ?? '').trim();
+    final initialContent = (widget.note?.content ?? '').trim();
+    final hasChanges = title != initialTitle || content != initialContent;
+
+    if (hasChanges && (title.isNotEmpty || content.isNotEmpty)) {
+      Navigator.pop(context, _buildNote(title: title, content: content));
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Note' : 'New Note'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: TextButton(onPressed: _saveNote, child: const Text('Save')),
-          ),
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            TextField(
-              controller: _titleController,
-              textCapitalization: TextCapitalization.sentences,
-              style: textTheme.titleLarge,
-              decoration: const InputDecoration(
-                hintText: 'Title',
-                border: InputBorder.none,
-              ),
-            ),
-            const Divider(height: 16),
-            Expanded(
-              child: TextField(
-                controller: _contentController,
-                maxLines: null,
-                expands: true,
-                textAlignVertical: TextAlignVertical.top,
-                textCapitalization: TextCapitalization.sentences,
-                style: textTheme.bodyLarge,
-                decoration: const InputDecoration(
-                  hintText: 'Note content',
-                  border: InputBorder.none,
-                ),
+    return PopScope<Note>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) {
+          return;
+        }
+        _handleBack();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_isEditing ? 'Edit Note' : 'New Note'),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: TextButton(
+                onPressed: _saveNote,
+                child: const Text('Save'),
               ),
             ),
           ],
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              TextField(
+                controller: _titleController,
+                textCapitalization: TextCapitalization.sentences,
+                style: textTheme.titleLarge,
+                decoration: const InputDecoration(
+                  hintText: 'Title',
+                  border: InputBorder.none,
+                ),
+              ),
+              const Divider(height: 16),
+              Expanded(
+                child: TextField(
+                  controller: _contentController,
+                  maxLines: null,
+                  expands: true,
+                  textAlignVertical: TextAlignVertical.top,
+                  textCapitalization: TextCapitalization.sentences,
+                  style: textTheme.bodyLarge,
+                  decoration: const InputDecoration(
+                    hintText: 'Note content',
+                    border: InputBorder.none,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -47,4 +47,8 @@ class NoteRepository {
       _notes[index] = updatedNote;
     }
   }
+
+  void deleteNote(String id) {
+    _notes.removeWhere((note) => note.id == id);
+  }
 }
