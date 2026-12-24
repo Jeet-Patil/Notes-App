@@ -25,10 +25,6 @@ void main() {
     final ideasY = tester.getTopLeft(find.text('App Ideas')).dy;
     expect(groceryY, lessThan(weekendY));
     expect(weekendY, lessThan(ideasY));
-
-    await tester.tap(find.byType(FloatingActionButton));
-    await tester.pump();
-    expect(find.byType(Card), findsNWidgets(3));
   });
 
   testWidgets('Displays empty state when there are no notes', (
@@ -44,5 +40,81 @@ void main() {
     expect(find.text('No notes yet'), findsOneWidget);
     expect(find.byType(Card), findsNothing);
     expect(find.byType(FloatingActionButton), findsOneWidget);
+  });
+
+  testWidgets('Adds a new note from the editor', (WidgetTester tester) async {
+    await tester.pumpWidget(const NotesApp());
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('New Note'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Title'),
+      'Meeting Notes',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Note content'),
+      'Discuss release schedule and next sprint tasks.',
+    );
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notes'), findsOneWidget);
+    expect(find.byType(Card), findsNWidgets(4));
+    expect(find.text('Meeting Notes'), findsOneWidget);
+    expect(
+      find.text('Discuss release schedule and next sprint tasks.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Edits an existing note when tapping its card', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const NotesApp());
+
+    await tester.tap(find.text('Grocery List'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit Note'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Title'),
+      'Updated Grocery List',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Note content'),
+      'Milk, eggs, sourdough bread, and strawberries.',
+    );
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notes'), findsOneWidget);
+    expect(find.byType(Card), findsNWidgets(3));
+    expect(find.text('Updated Grocery List'), findsOneWidget);
+    expect(
+      find.text('Milk, eggs, sourdough bread, and strawberries.'),
+      findsOneWidget,
+    );
+    expect(find.text('Grocery List'), findsNothing);
+  });
+
+  testWidgets('Does not save when both title and content are empty', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const NotesApp());
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+
+    expect(find.text('New Note'), findsOneWidget);
+    expect(find.text('Please enter a title or content.'), findsOneWidget);
   });
 }

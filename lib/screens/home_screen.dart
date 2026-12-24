@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/note_repository.dart';
 import '../models/note.dart';
+import 'note_editor_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.repository});
@@ -21,6 +22,26 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _repository = widget.repository ?? NoteRepository();
     _notes = _repository.getNotes();
+  }
+
+  Future<void> _openEditor({Note? note}) async {
+    final savedNote = await Navigator.push<Note>(
+      context,
+      MaterialPageRoute(builder: (context) => NoteEditorScreen(note: note)),
+    );
+
+    if (savedNote == null || !mounted) {
+      return;
+    }
+
+    setState(() {
+      if (note == null) {
+        _repository.addNote(savedNote);
+      } else {
+        _repository.updateNote(savedNote);
+      }
+      _notes = _repository.getNotes();
+    });
   }
 
   String _formatDate(DateTime date) {
@@ -84,34 +105,38 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Card(
                     margin: EdgeInsets.zero,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            note.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            note.content,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => _openEditor(note: note),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              note.title.isEmpty ? 'Untitled' : note.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.titleMedium,
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            _formatDate(note.updatedAt),
-                            style: textTheme.labelMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
+                            const SizedBox(height: 4),
+                            Text(
+                              note.content,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 12),
+                            Text(
+                              _formatDate(note.updatedAt),
+                              style: textTheme.labelMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -119,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
               },
             ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () => _openEditor(),
         tooltip: 'New note',
         child: const Icon(Icons.add),
       ),

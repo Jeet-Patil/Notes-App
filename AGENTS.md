@@ -7,3 +7,9 @@
 - Do not add packages without asking me first.
 - Run flutter analyze after every code change.
 - Do only the task I give. Do not build ahead.
+
+## Design rules
+
+- Use theme colors and text styles (no hardcoded colors).
+- Keep spacing in multiples of 4.
+- Support both light and dark themes.

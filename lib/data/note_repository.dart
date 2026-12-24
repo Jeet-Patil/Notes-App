@@ -36,4 +36,15 @@ class NoteRepository {
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     return sortedNotes;
   }
+
+  void addNote(Note note) {
+    _notes.add(note);
+  }
+
+  void updateNote(Note updatedNote) {
+    final index = _notes.indexWhere((note) => note.id == updatedNote.id);
+    if (index != -1) {
+      _notes[index] = updatedNote;
+    }
+  }
 }
